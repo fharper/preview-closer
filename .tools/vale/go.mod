@@ -21,7 +21,6 @@ require (
 	github.com/clipperhouse/uax29/v2 v2.6.0 // indirect
 	github.com/coregx/ahocorasick v0.3.1 // indirect
 	github.com/coregx/coregex v0.12.30 // indirect
-	github.com/d5/tengo/v2 v2.17.0 // indirect
 	github.com/errata-ai/ini v1.63.0 // indirect
 	github.com/expr-lang/expr v1.17.7 // indirect
 	github.com/fatih/color v1.18.0 // indirect
@@ -29,7 +28,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gookit/color v1.5.4 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
-	github.com/jdkato/prose/v3 v3.3.8 // indirect
+	github.com/jdkato/prose/v3 v3.4.0 // indirect
 	github.com/jdkato/regexp2/v2 v2.5.7 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
@@ -52,7 +51,8 @@ require (
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/tomwright/dasel/v2 v2.8.1 // indirect
 	github.com/tomwright/dasel/v3 v3.11.2 // indirect
-	github.com/vale-cli/vale/v3 v3.31.0 // indirect
+	github.com/vale-cli/tengo/v2 v2.17.1-0.20261212194828-d97e784202b2 // indirect
+	github.com/vale-cli/vale/v3 v3.32.0 // indirect
 	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
 	github.com/yuin/goldmark v1.8.6 // indirect
 	golang.org/x/crypto v0.58.0 // indirect
