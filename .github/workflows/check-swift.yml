@@ -1,0 +1,53 @@
+---
+name: Check Swift
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.check.outputs.found }}
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Check for Swift files
+        id: check
+        run: |
+          if [ -n "$(git ls-files '*.swift')" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REPOSITORY" = "fharper/repository-template" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No Swift files found. Delete .github/workflows/check-swift.yml if this project doesn't need it."
+            exit 1
+          fi
+
+  swift-check:
+    needs: files
+    if: needs.files.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Download .swift-format
+        run: curl -fsSL -o .swift-format https://raw.githubusercontent.com/fharper/gh-configs/main/.swift-format
+
+      # Rules at https://github.com/swiftlang/swift-format/blob/main/Documentation/RuleDocumentation.md
+      # "swift format -i <file>" fixes most findings locally.
+      # The Swift image is pinned in .tools/swift-format/Dockerfile, so Dependabot can update it
+      - name: Lint the Swift files
+        shell: bash
+        run: |
+          image="$(sed -n 's/^FROM //p' .tools/swift-format/Dockerfile)"
+          git ls-files -z '*.swift' | docker run --rm -i -v "$PWD":/src:ro -w /src "$image" xargs -0 swift format lint --strict --configuration .swift-format 2>&1 | sed -E 's/^([^:]+):([0-9]+):([0-9]+): (error|warning): (.*)$/::error file=\1,line=\2,col=\3::\5/'

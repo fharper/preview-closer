@@ -1,0 +1,53 @@
+---
+name: Check Syntax
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    name: vale
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Download .vale.ini
+        run: curl -fsSL -o .vale.ini https://raw.githubusercontent.com/fharper/gh-configs/main/.vale.ini
+
+      - name: Create the folders
+        run: |
+          mkdir -p styles && mkdir -p styles/Custom && mkdir -p styles/config && mkdir -p styles/config/vocabularies && mkdir -p styles/config/vocabularies/base
+
+      - name: Download Custom Style ignore.txt
+        run: curl -fsSL -o styles/Custom/ignore.txt https://raw.githubusercontent.com/fharper/gh-configs/main/styles/Custom/ignore.txt
+
+      - name: Download Custom Style spelling.yml
+        run: curl -fsSL -o styles/Custom/spelling.yml https://raw.githubusercontent.com/fharper/gh-configs/main/styles/Custom/spelling.yml
+
+      - name: Download Custom Style substitutions.yml
+        run: curl -fsSL -o styles/Custom/substitutions.yml https://raw.githubusercontent.com/fharper/gh-configs/main/styles/Custom/substitutions.yml
+
+      - name: Download base Vocab accept.txt
+        run: curl -fsSL -o styles/config/vocabularies/base/accept.txt https://raw.githubusercontent.com/fharper/gh-configs/main/styles/config/vocabularies/base/accept.txt
+
+      - name: Setup Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: .tools/vale/go.mod
+          cache-dependency-path: .tools/vale/go.sum
+
+      - name: Build Vale
+        run: go -C .tools/vale build -o "$RUNNER_TEMP/vale" github.com/vale-cli/vale/v3/cmd/vale
+
+      # Print each problem as a GitHub annotation, errors as errors and the rest as warnings
+      - name: Validate the syntax
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/vale" --output=JSON --glob='**/*.md' . | jq -r 'to_entries[] | .key as $file | .value[] | "::\(if .Severity == "error" then "error" else "warning" end) file=\($file),line=\(.Line),col=\(.Span[0])::\(.Message) (\(.Check))"'

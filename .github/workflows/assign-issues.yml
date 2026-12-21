@@ -1,0 +1,17 @@
+---
+name: Assign Issues
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  auto-assign:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+
+      - name: Automatically assign the issue
+        uses: pozil/auto-assign-issue@v4.1.0
+        with:
+          assignees: fharper

@@ -1,0 +1,74 @@
+---
+name: Check Shell
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.check.outputs.found }}
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      # A shell script is a .sh or .bash file, or any file starting with a sh, bash, dash or ksh shebang.
+      # zsh scripts are left to check-zsh.yml.
+      - name: Check for shell scripts
+        id: check
+        run: |
+          git ls-files | while IFS= read -r f; do
+            first="$(head -n1 "$f" 2>/dev/null)"
+            case "$first" in '#!'*zsh*) continue ;; esac
+            case "$f" in *.sh|*.bash) echo "$f" ;; *) if grep -qE '^#!.*\b(ba|da|k)?sh\b' <<< "$first"; then echo "$f"; fi ;; esac
+          done > "$RUNNER_TEMP/shell-files"
+          if [ -s "$RUNNER_TEMP/shell-files" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REPOSITORY" = "fharper/repository-template" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No shell scripts found. Delete .github/workflows/check-shell.yml if this project doesn't need it."
+            exit 1
+          fi
+
+  shell-check:
+    needs: files
+    if: needs.files.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .tools/.tool-versions
+          cache: pip
+          cache-dependency-path: .tools/shellcheck/requirements.txt
+
+      - name: Install ShellCheck
+        run: pip install -r .tools/shellcheck/requirements.txt
+
+      - name: List the shell scripts
+        run: |
+          git ls-files | while IFS= read -r f; do
+            first="$(head -n1 "$f" 2>/dev/null)"
+            case "$first" in '#!'*zsh*) continue ;; esac
+            case "$f" in *.sh|*.bash) echo "$f" ;; *) if grep -qE '^#!.*\b(ba|da|k)?sh\b' <<< "$first"; then echo "$f"; fi ;; esac
+          done > "$RUNNER_TEMP/shell-files"
+
+      # Rules at https://www.shellcheck.net/wiki/
+      # A .shellcheckrc at the repo root, or a "# shellcheck disable=SCxxxx" comment above a line,
+      # can turn off rules that don't make sense for a project.
+      - name: Lint the scripts
+        shell: bash
+        run: |
+          xargs -a "$RUNNER_TEMP/shell-files" -d '\n' shellcheck --format=json1 | jq -r '.comments[] | "::\(if .level == "error" then "error" elif .level == "warning" then "warning" else "notice" end) file=\(.file),line=\(.line),col=\(.column)::\(.message) (SC\(.code), \(.level))"'

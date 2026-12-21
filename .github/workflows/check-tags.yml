@@ -1,0 +1,23 @@
+---
+name: Check Tags
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  semver-check:
+    runs-on: ubuntu-latest
+    steps:
+
+      # semver.org's regex: https://semver.org/#is-there-a-suggested-regular-expression-regex-to-check-a-semver-string
+      - name: Check the tag follows semantic versioning
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! grep -qP '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$' <<< "$TAG"; then
+            echo "::error::Tag $TAG doesn't follow semantic versioning: use MAJOR.MINOR.PATCH, like 1.2.0 or 2.0.0-beta.1. Rename it with: git tag <version> $TAG^{} && git push origin <version>, or gh release edit $TAG --tag <version> if it has a release. Then: git push --delete origin $TAG && git tag -d $TAG"
+            exit 1
+          fi

@@ -1,0 +1,9 @@
+{
+    "name": "stylelint-tools",
+    "private": true,
+    "description": "Pinned stylelint version for the Check CSS workflow, kept up to date by Dependabot",
+    "devDependencies": {
+        "stylelint": "18.2.0",
+        "stylelint-config-standard": "41.0.0"
+    }
+}

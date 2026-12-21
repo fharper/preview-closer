@@ -1,0 +1,53 @@
+---
+name: Check plist
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.check.outputs.found }}
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Check for plist files
+        id: check
+        run: |
+          if [ -n "$(git ls-files '*.plist')" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REPOSITORY" = "fharper/repository-template" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No plist files found. Delete .github/workflows/check-plist.yml if this project doesn't need it."
+            exit 1
+          fi
+
+  plist-check:
+    needs: files
+    if: needs.files.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+
+      # Python's plistlib reads both XML and binary plists; the error keeps the last line of its traceback
+      - name: Validate plist syntax
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if ! error=$(python3 -c 'import plistlib, sys; plistlib.load(open(sys.argv[1], "rb"))' "$file" 2>&1); then
+              echo "::error file=$file::${error##*$'\n'}"
+              status=1
+            fi
+          done < <(git ls-files -z '*.plist')
+          exit $status
