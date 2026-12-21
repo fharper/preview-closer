@@ -14,7 +14,6 @@ updates:
 
   - package-ecosystem: docker
     directories:
-      - /.tools/hadolint
       - /.tools/swift-format
     schedule:
       interval: weekly
@@ -23,15 +22,12 @@ updates:
     directories:
       - /.tools/actionlint
       - /.tools/vale
-      - /.tools/zshellcheck
     schedule:
       interval: weekly
 
   - package-ecosystem: pip
     directories:
       - /.tools/check-jsonschema
-      - /.tools/clang-format
-      - /.tools/cppcheck
       - /.tools/shellcheck
       - /.tools/yamllint
     schedule:
