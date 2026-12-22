@@ -7,3 +7,10 @@ node_modules/
 # macOS
 .DS_Store
 
+# Build
+.build/
+build/
+
+# Xcode
+*.xcuserstate
+xcuserdata/

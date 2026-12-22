@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Preview Closer</string>
+	<key>CFBundleDisplayName</key>
+	<string>Preview Closer</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.fred.previewcloser</string>
+	<key>CFBundleExecutable</key>
+	<string>PreviewCloser</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Preview Closer asks Preview how many documents are open, so it can quit Preview once the last one is closed.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Frédéric Harper</string>
+</dict>
+</plist>
