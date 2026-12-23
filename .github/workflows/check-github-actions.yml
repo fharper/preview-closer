@@ -2,15 +2,7 @@
 name: Check GitHub Actions
 on:
   push:
-    paths:
-      - '.github/workflows/**.yml'
-      - '.github/workflows/**.yaml'
-      - '.tools/actionlint/**'
   pull_request:
-    paths:
-      - '.github/workflows/**.yml'
-      - '.github/workflows/**.yaml'
-      - '.tools/actionlint/**'
   workflow_dispatch:
 
 permissions:
