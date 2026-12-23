@@ -43,11 +43,15 @@ minimising or full screen.
 ## Install
 
 ```sh
-./build.sh --install
+brew trust --cask fharper/tap/preview-closer
+brew install fharper/tap/preview-closer
 ```
 
-That builds `Preview Closer.app`, signs it, moves it to `/Applications` and launches it.
+Preview Closer isn't notarized, so macOS blocks its first launch. To allow it, open System Settings > Privacy & Security and click Open Anyway.
+
 Launch at login is switched on the first time it runs, and can be turned off from its menu.
+
+To build and install it from source instead, run `./build.sh --install`; see [Build](#build).
 
 ## Permission
 
