@@ -2,13 +2,7 @@
 name: Check GitHub Config
 on:
   push:
-    paths:
-      - '.github/**'
-      - '.tools/check-jsonschema/**'
   pull_request:
-    paths:
-      - '.github/**'
-      - '.tools/check-jsonschema/**'
   workflow_dispatch:
 
 permissions:
