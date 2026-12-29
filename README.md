@@ -188,10 +188,15 @@ inside a plate. Bleeding past the canvas lets the system shape be the icon's sha
 ## Build
 
 ```sh
-./build.sh            # builds build/Preview Closer.app
-./build.sh --install  # also installs to /Applications and launches it
+./build.sh            # builds build/Preview Closer.app as a test build
+./build.sh --release  # builds the real app
+./build.sh --install  # builds the real app, installs it to /Applications and launches it
 SIGN_ID="Developer ID Application: …" ./build.sh --install
 ```
+
+A test build is named Preview Closer Dev and has its own bundle ID, so it never mixes its
+menubar setting or Automation permission with an installed copy. macOS asks for its
+Automation permission separately.
 
 Without `SIGN_ID`, the first code signing identity in your keychain is used, falling back
 to ad-hoc signing if you have none. Signing with a stable identity is what lets the

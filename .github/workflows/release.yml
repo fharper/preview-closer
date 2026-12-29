@@ -31,7 +31,16 @@ jobs:
 
       # No signing identity on the runner, so build.sh signs ad-hoc
       - name: Build the app
-        run: ./build.sh
+        run: ./build.sh --release
+
+      # A build without --release has a test bundle ID, and an update with it would be a different app
+      - name: Check the bundle ID
+        run: |
+          id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "build/Preview Closer.app/Contents/Info.plist")
+          if [ "$id" != "dev.fred.previewcloser" ]; then
+            echo "::error file=build.sh::The app's bundle ID is $id, not dev.fred.previewcloser. Build it with ./build.sh --release."
+            exit 1
+          fi
 
       - name: Publish the release
         env:

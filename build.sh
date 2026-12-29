@@ -1,5 +1,7 @@
 #!/bin/bash
 # Builds Preview Closer.app into ./build and, with --install, moves it to /Applications.
+# A test build gets its own bundle ID, so it never shares the installed app's
+# menubar setting or permission. --release and --install build the real app.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -31,6 +33,11 @@ rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 cp "$BIN_DIR/PreviewCloser" "$BUNDLE/Contents/MacOS/PreviewCloser"
 cp Info.plist "$BUNDLE/Contents/Info.plist"
+if [[ "${1:-}" != "--release" && "${1:-}" != "--install" ]]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier dev.fred.previewcloser.dev" \
+    -c "Set :CFBundleName Preview Closer Dev" \
+    -c "Set :CFBundleDisplayName Preview Closer Dev" "$BUNDLE/Contents/Info.plist"
+fi
 cp AppIcon.icns "$BUNDLE/Contents/Resources/AppIcon.icns"
 
 echo "==> Signing as: ${SIGN_ID}"
