@@ -1,6 +1,6 @@
 # Preview Closer
 
-![The Preview Closer card, with the app's menu: a status line reading Preview isn't running, Pause, Launch at Login and Quit Preview Closer](media/social-preview.png)
+![The Preview Closer card, with the app icon: a white document with a red close badge on a blue rounded square](media/social-preview.png)
 
 A macOS menubar app that quits Preview once its last document is closed. That is the
 whole feature.
