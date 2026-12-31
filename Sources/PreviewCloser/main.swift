@@ -155,11 +155,14 @@ final class PreviewWatcher {
     /// cache. This marker says the retry was spent. Only a grant removes it, so a
     /// genuine refusal settles instead of looping. A file rather than
     /// UserDefaults, because it has to be on disk before the process that wrote
-    /// it exits.
+    /// it exits. The folder takes the app's name, so a test build (Preview
+    /// Closer Dev) never spends or clears the installed app's retry.
     private var retryMarker: URL {
-        FileManager.default
+        let appName =
+            Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Preview Closer"
+        return FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Preview Closer", isDirectory: true)
+            .appendingPathComponent(appName, isDirectory: true)
             .appendingPathComponent("last-permission-retry")
     }
 
